@@ -328,6 +328,271 @@
         },
         "action": "branches"
       }
+    },
+    {
+      "id": "diff",
+      "name": "File changes",
+      "aliases": [
+        "查看文件差异"
+      ],
+      "description": "Read one file. Choose working tree, staged, a full commit ID (to) or a range (from, to).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 900
+          },
+          "staged": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "large",
+              "binary",
+              "sensitive"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "kind",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "read"
+      ],
+      "resources": [
+        "repository"
+      ],
+      "availability": [
+        "view",
+        "agent"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "command",
+        "profile": {
+          "id": "git"
+        },
+        "action": "diff"
+      }
+    },
+    {
+      "id": "stage",
+      "name": "Review files to stage",
+      "aliases": [
+        "暂存选定文件"
+      ],
+      "description": "Request approval to stage only the selected paths, including both sides of a rename.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 900
+            },
+            "minItems": 1,
+            "maxItems": 32
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 900
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "staged"
+            ]
+          }
+        },
+        "required": [
+          "repository",
+          "branch",
+          "head",
+          "paths",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "update",
+        "execute"
+      ],
+      "resources": [
+        "repository"
+      ],
+      "availability": [
+        "view",
+        "agent"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "command",
+        "profile": {
+          "id": "git"
+        },
+        "action": "stage"
+      }
+    },
+    {
+      "id": "commit",
+      "name": "Review a local commit",
+      "aliases": [
+        "确认提交暂存的文件"
+      ],
+      "description": "Request separate approval for exactly the staged paths and the reviewed message. Local identity only.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 900
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "paths",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 900
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "committed"
+            ]
+          }
+        },
+        "required": [
+          "repository",
+          "branch",
+          "head",
+          "paths",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "update",
+        "execute"
+      ],
+      "resources": [
+        "repository"
+      ],
+      "availability": [
+        "view",
+        "agent"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "command",
+        "profile": {
+          "id": "git"
+        },
+        "action": "commit"
+      }
     }
   ]
 }
