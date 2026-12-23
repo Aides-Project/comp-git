@@ -4,7 +4,7 @@
   "name": "Git",
   "version": "1.0.0",
   "minAidesVersion": "0.8.0",
-  "description": "Inspect a local Git repository on the selected host.",
+  "description": "Review changes, stage selected files and confirm local commits.",
   "license": "MIT",
   "keywords": [
     "git",
@@ -13,13 +13,60 @@
     "history",
     "仓库",
     "分支",
-    "提交历史"
+    "提交历史",
+    "diff",
+    "stage",
+    "commit",
+    "差异",
+    "暂存文件",
+    "提交改动"
   ],
   "connectors": [
     {
       "id": "git",
       "name": "Local repository",
       "entry": "connector/git.json"
+    }
+  ],
+  "skills": [
+    {
+      "id": "review",
+      "name": "Review Git changes",
+      "entry": "skills/review/SKILL.md",
+      "requires": [
+        "connector:git"
+      ],
+      "aliases": [
+        "explain selected diff",
+        "draft commit message",
+        "review staged changes",
+        "解释文件差异",
+        "起草提交说明",
+        "查看分支",
+        "检查暂存区",
+        "暂存选定文件",
+        "确认本地提交"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "repository",
+      "name": "Repository",
+      "entry": "views/repository.json",
+      "requires": [
+        "connector:git"
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "id": "summary",
+      "name": "Repository summary",
+      "entry": "widgets/summary.json",
+      "requires": [
+        "connector:git"
+      ]
     }
   ]
 }

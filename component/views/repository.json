@@ -1,0 +1,449 @@
+{
+  "presentationVersion": 4,
+  "title": "@l10n:view.repository.name",
+  "accessibility": "@l10n:view.access",
+  "emptyState": "@l10n:view.empty",
+  "errorState": "@l10n:view.error",
+  "state": {
+    "browse": false,
+    "edit": false,
+    "filename": "",
+    "start": "",
+    "end": "",
+    "limit": 20,
+    "toStage": [],
+    "toCommit": [],
+    "message": ""
+  },
+  "dataSources": [
+    {
+      "id": "summary",
+      "operation": "summary",
+      "name": "@l10n:widget.summary.name"
+    },
+    {
+      "id": "changes",
+      "operation": "status",
+      "name": "@l10n:table.files"
+    }
+  ],
+  "actions": [
+    {
+      "id": "working",
+      "name": "@l10n:action.working",
+      "operation": "diff",
+      "input": {
+        "path": "$row.path"
+      }
+    },
+    {
+      "id": "staged",
+      "name": "@l10n:action.staged",
+      "operation": "diff",
+      "input": {
+        "path": "$row.path",
+        "staged": true
+      }
+    },
+    {
+      "id": "branches",
+      "name": "@l10n:action.branches",
+      "operation": "branches",
+      "input": {}
+    },
+    {
+      "id": "history",
+      "name": "@l10n:action.history",
+      "operation": "history",
+      "input": {
+        "path": "$state.filename",
+        "from": "$state.start",
+        "to": "$state.end",
+        "limit": "$state.limit"
+      }
+    },
+    {
+      "id": "compare",
+      "name": "@l10n:action.compare",
+      "operation": "diff",
+      "input": {
+        "path": "$state.filename",
+        "from": "$state.start",
+        "to": "$state.end"
+      }
+    },
+    {
+      "id": "stage",
+      "name": "@l10n:action.stage",
+      "operation": "stage",
+      "input": {
+        "paths": "$state.toStage"
+      }
+    },
+    {
+      "id": "commit",
+      "name": "@l10n:action.commit",
+      "operation": "commit",
+      "input": {
+        "paths": "$state.toCommit",
+        "message": "$state.message"
+      }
+    }
+  ],
+  "layout": [
+    {
+      "type": "binding",
+      "title": "@l10n:label.host"
+    },
+    {
+      "type": "row",
+      "children": [
+        {
+          "type": "stat",
+          "title": "@l10n:column.branch",
+          "source": "summary",
+          "fields": [
+            "branch"
+          ]
+        },
+        {
+          "type": "stat",
+          "title": "@l10n:column.count",
+          "source": "summary",
+          "fields": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "@l10n:note.changes"
+    },
+    {
+      "type": "table",
+      "source": "changes",
+      "title": "@l10n:table.files",
+      "fields": [
+        "path",
+        "index",
+        "worktree",
+        "previous"
+      ],
+      "columns": {
+        "path": {
+          "label": "@l10n:column.path"
+        },
+        "index": {
+          "label": "@l10n:column.index"
+        },
+        "worktree": {
+          "label": "@l10n:column.worktree"
+        },
+        "previous": {
+          "label": "@l10n:column.previous",
+          "detail": true
+        }
+      },
+      "children": [
+        {
+          "type": "button",
+          "title": "@l10n:action.working",
+          "action": "working"
+        },
+        {
+          "type": "result",
+          "action": "working",
+          "fields": [
+            "path",
+            "kind",
+            "text"
+          ],
+          "columns": {
+            "path": {
+              "label": "@l10n:column.path"
+            },
+            "kind": {
+              "label": "@l10n:column.kind"
+            },
+            "text": {
+              "label": "@l10n:column.text"
+            }
+          }
+        },
+        {
+          "type": "button",
+          "title": "@l10n:action.staged",
+          "action": "staged"
+        },
+        {
+          "type": "result",
+          "action": "staged",
+          "fields": [
+            "path",
+            "kind",
+            "text"
+          ],
+          "columns": {
+            "path": {
+              "label": "@l10n:column.path"
+            },
+            "kind": {
+              "label": "@l10n:column.kind"
+            },
+            "text": {
+              "label": "@l10n:column.text"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "@l10n:note.kind"
+    },
+    {
+      "type": "toggle",
+      "id": "browse",
+      "title": "@l10n:field.browse"
+    },
+    {
+      "type": "group",
+      "visibleWhen": "browse",
+      "children": [
+        {
+          "type": "button",
+          "title": "@l10n:action.branches",
+          "action": "branches"
+        },
+        {
+          "type": "result",
+          "action": "branches",
+          "fields": [
+            "branch",
+            "commit"
+          ],
+          "columns": {
+            "branch": {
+              "label": "@l10n:column.branch"
+            },
+            "commit": {
+              "label": "@l10n:column.commit"
+            }
+          }
+        },
+        {
+          "type": "input",
+          "id": "filename",
+          "title": "@l10n:field.filename"
+        },
+        {
+          "type": "input",
+          "id": "start",
+          "title": "@l10n:field.start"
+        },
+        {
+          "type": "input",
+          "id": "end",
+          "title": "@l10n:field.end"
+        },
+        {
+          "type": "number",
+          "id": "limit",
+          "title": "@l10n:field.limit",
+          "integer": true,
+          "required": true
+        },
+        {
+          "type": "button",
+          "title": "@l10n:action.history",
+          "action": "history"
+        },
+        {
+          "type": "result",
+          "action": "history",
+          "fields": [
+            "subject",
+            "date",
+            "commit"
+          ],
+          "columns": {
+            "subject": {
+              "label": "@l10n:column.subject"
+            },
+            "date": {
+              "label": "@l10n:column.date",
+              "format": "dateTime",
+              "timeZone": "local"
+            },
+            "commit": {
+              "label": "@l10n:column.commit"
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "@l10n:note.range"
+        },
+        {
+          "type": "button",
+          "title": "@l10n:action.compare",
+          "action": "compare"
+        },
+        {
+          "type": "result",
+          "action": "compare",
+          "fields": [
+            "path",
+            "kind",
+            "text"
+          ],
+          "columns": {
+            "path": {
+              "label": "@l10n:column.path"
+            },
+            "kind": {
+              "label": "@l10n:column.kind"
+            },
+            "text": {
+              "label": "@l10n:column.text"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "toggle",
+      "id": "edit",
+      "title": "@l10n:field.edit"
+    },
+    {
+      "type": "group",
+      "visibleWhen": "edit",
+      "children": [
+        {
+          "type": "text",
+          "text": "@l10n:note.blocked"
+        },
+        {
+          "type": "group",
+          "title": "@l10n:group.stage",
+          "children": [
+            {
+              "type": "text",
+              "text": "@l10n:note.selection"
+            },
+            {
+              "type": "multiselect",
+              "id": "toStage",
+              "title": "@l10n:field.toStage",
+              "source": "changes",
+              "fields": [
+                "path",
+                "label"
+              ],
+              "required": true
+            },
+            {
+              "type": "button",
+              "title": "@l10n:action.stage",
+              "action": "stage"
+            },
+            {
+              "type": "result",
+              "action": "stage",
+              "fields": [
+                "status",
+                "repository",
+                "branch",
+                "head",
+                "paths"
+              ],
+              "columns": {
+                "status": {
+                  "label": "@l10n:column.status"
+                },
+                "repository": {
+                  "label": "@l10n:column.repository"
+                },
+                "branch": {
+                  "label": "@l10n:column.branch"
+                },
+                "head": {
+                  "label": "@l10n:column.head"
+                },
+                "paths": {
+                  "label": "@l10n:column.paths"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "title": "@l10n:group.commit",
+          "children": [
+            {
+              "type": "text",
+              "text": "@l10n:note.commit"
+            },
+            {
+              "type": "multiselect",
+              "id": "toCommit",
+              "title": "@l10n:field.toCommit",
+              "source": "changes",
+              "fields": [
+                "path",
+                "label"
+              ],
+              "required": true
+            },
+            {
+              "type": "multiline",
+              "id": "message",
+              "title": "@l10n:field.message",
+              "required": true
+            },
+            {
+              "type": "button",
+              "title": "@l10n:action.commit",
+              "action": "commit"
+            },
+            {
+              "type": "result",
+              "action": "commit",
+              "fields": [
+                "status",
+                "repository",
+                "branch",
+                "head",
+                "paths"
+              ],
+              "columns": {
+                "status": {
+                  "label": "@l10n:column.status"
+                },
+                "repository": {
+                  "label": "@l10n:column.repository"
+                },
+                "branch": {
+                  "label": "@l10n:column.branch"
+                },
+                "head": {
+                  "label": "@l10n:column.head"
+                },
+                "paths": {
+                  "label": "@l10n:column.paths"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "@l10n:note.verify"
+        }
+      ]
+    }
+  ]
+}
