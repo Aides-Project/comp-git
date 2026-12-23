@@ -1,12 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "writing",
-  "name": "Writing",
+  "id": "git",
+  "name": "Git",
   "version": "1.0.0",
-  "minAidesVersion": "0.5.0",
-  "description": "Polish a paragraph while preserving its meaning.",
+  "minAidesVersion": "0.8.0",
+  "description": "Inspect a local Git repository on the selected host.",
   "license": "MIT",
-  "skills": [
-    { "id": "example", "name": "Edit prose", "entry": "skills/example/SKILL.md" }
+  "keywords": [
+    "git",
+    "repository",
+    "branch",
+    "history",
+    "仓库",
+    "分支",
+    "提交历史"
+  ],
+  "connectors": [
+    {
+      "id": "git",
+      "name": "Local repository",
+      "entry": "connector/git.json"
+    }
   ]
 }

@@ -1,0 +1,333 @@
+{
+  "resources": [
+    {
+      "id": "repository",
+      "type": "directory"
+    }
+  ],
+  "operations": [
+    {
+      "id": "summary",
+      "name": "Repository summary",
+      "aliases": [
+        "仓库摘要"
+      ],
+      "description": "Read the repository alias, current branch and number of changed paths.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "repository",
+          "branch",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "read"
+      ],
+      "resources": [
+        "repository"
+      ],
+      "availability": [
+        "view",
+        "agent",
+        "widget"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "command",
+        "profile": {
+          "id": "git"
+        },
+        "action": "summary"
+      }
+    },
+    {
+      "id": "status",
+      "name": "Working tree status",
+      "aliases": [
+        "查看暂存和工作区改动"
+      ],
+      "description": "Read HEAD, write restrictions, staged changes and working tree changes.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "head": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "clean": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "",
+              "identity",
+              "detached",
+              "conflict",
+              "policy",
+              "unsupported"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "string"
+                },
+                "worktree": {
+                  "type": "string"
+                },
+                "previous": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "index",
+                "worktree",
+                "previous",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "repository",
+          "branch",
+          "count",
+          "head",
+          "clean",
+          "reason",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "read"
+      ],
+      "resources": [
+        "repository"
+      ],
+      "availability": [
+        "view",
+        "agent"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "command",
+        "profile": {
+          "id": "git"
+        },
+        "action": "status"
+      }
+    },
+    {
+      "id": "history",
+      "name": "Commit history",
+      "aliases": [
+        "查询提交历史"
+      ],
+      "description": "Filter by repository-relative path or full commit IDs. Exclude from and include to (default HEAD).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 900
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "commit": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "commit",
+                "subject",
+                "date"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "read"
+      ],
+      "resources": [
+        "repository"
+      ],
+      "availability": [
+        "view",
+        "agent"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "command",
+        "profile": {
+          "id": "git"
+        },
+        "action": "history"
+      }
+    },
+    {
+      "id": "branches",
+      "name": "Local branches",
+      "aliases": [
+        "列出本地分支"
+      ],
+      "description": "List local branches and their commit IDs.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "branch": {
+                  "type": "string"
+                },
+                "commit": {
+                  "type": "string",
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "branch",
+                "commit"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "read"
+      ],
+      "resources": [
+        "repository"
+      ],
+      "availability": [
+        "view",
+        "agent"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "command",
+        "profile": {
+          "id": "git"
+        },
+        "action": "branches"
+      }
+    }
+  ]
+}
