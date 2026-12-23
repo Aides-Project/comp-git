@@ -1,0 +1,12 @@
+{
+  "summary": {"repository":"demo","branch":"main","count":3},
+  "changes": {
+    "repository":"demo","branch":"main","count":3,
+    "head":"8888888888888888888888888888888888888888","clean":false,"reason":"",
+    "items":[
+      {"path":"Sources/Main.swift","index":"M","worktree":"","previous":"","label":"M Sources/Main.swift"},
+      {"path":"Tests/Plan.md","index":"","worktree":"M","previous":"","label":"M Tests/Plan.md"},
+      {"path":"Notes/更新计划.md","index":"","worktree":"?","previous":"","label":"? Notes/更新计划.md"}
+    ]
+  }
+}

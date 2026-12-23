@@ -42,6 +42,15 @@ Try “Explain the unstaged changes to plan.md and draft a commit message” wit
 English is the source and final fallback. Keep Simplified Chinese labels complete. Test a partial third language in a disposable copy. With AIDES_DESKTOP pointing to a disposable debug executable, run the following for both en and zh-Hans, also trying empty, error and denied.
 
 ~~~sh
-node "$AIDES_COMPONENT_CLI" preview component views/repository.json normal - en
-node "$AIDES_COMPONENT_CLI" preview component widgets/summary.json normal - zh-Hans
+node "$AIDES_COMPONENT_CLI" preview component views/repository.json normal test/fixtures/preview.json en
+node "$AIDES_COMPONENT_CLI" preview component widgets/summary.json normal test/fixtures/preview.json zh-Hans
+~~~
+
+## Disposable host regression
+
+Set AIDES_DEBUG_SERVER to the absolute path of an isolated debug AidesServer that implements the Git host profile. Use a clean dist directory and the verified development ZIP. The test creates a temporary loopback server and synthetic repository with a local test identity, confirms one reviewed commit, checks unrelated changes and security denials, revokes access and removes the temporary workspace. It uses /usr/bin/git and requires support for the requested object format.
+
+~~~sh
+node test/isolated.mjs dist/git-1.0.0.zip sha1
+node test/isolated.mjs dist/git-1.0.0.zip sha256
 ~~~
