@@ -8,7 +8,7 @@ The host may restrict access for detached HEAD, conflicts, missing local identit
 
 ## Local checks
 
-Use Node.js 24.12 or later. Set AIDES_COMPONENT_CLI to the absolute path to cli/index.mts in a reviewed components checkout with typed Git support. This development package requires Aides 0.8.0 and command v1 on both client and host. Inspect capabilities before granting access. Keep the two reusable workflows pinned together until compatible tools are published.
+Use Node.js 24.12 or later. Set AIDES_COMPONENT_CLI to the absolute path to cli/index.mts in a reviewed components checkout with typed Git support. This development package requires Aides 0.8.0 and command v1 on both client and host. Inspect capabilities before granting access. Keep the two reusable workflows pinned to the same reviewed tools revision.
 
 ~~~sh
 for check in inspect validate locales test
