@@ -9,6 +9,7 @@ import {tmpdir} from 'node:os'
 import {isAbsolute,join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import connector from '../component/connector/git.json' with {type:'json'}
+import repository from '../component/views/repository.json' with {type:'json'}
 
 const server=process.env.AIDES_DEBUG_SERVER
 assert.ok(server&&isAbsolute(server),'Supply the absolute path of a disposable debug AidesServer')
@@ -64,7 +65,7 @@ try {
   assert.ok(token)
   const area=uuid()
   await call('areas',{name:'Synthetic Git',icon:'book',id:area})
-  const api=(action,options={})=>call('components/manage',{action,...(['catalog','bind','invoke','approve','page'].includes(action)?{hostCapabilities:{command:1}}:{}),...options})
+  const api=(action,options={})=>call('components/manage',{action,...(['catalog','bind','invoke','approve','page'].includes(action)?{hostCapabilities:{command:1,chatSummary:1}}:{}),...options})
   const catalog=()=>api('catalog',{area,localeCapability:3})
   const edit=async(action,options)=>api(action,{revision:(await catalog()).revision,...options})
   const {workspaceID,installations}=await catalog()
@@ -104,6 +105,8 @@ try {
     return r.data
   }
   const installed=(await catalog()).installations[0]
+  assert.deepEqual(installed.hostRequirements,{command:1,chatSummary:1})
+  assert.equal(installed.upgradeClient,false)
   assert.deepEqual(installed.languages,['en','zh-Hans'])
   assert.equal(installed.locales['zh-Hans']['action.stage'],'核对暂存内容…')
   assert.equal(installed.locales.en['action.stage'],'Review staging…')
@@ -111,8 +114,10 @@ try {
   for(const surface of [view,widget]){
     const {page}=await api('page',request(surface))
     assert.equal(page.presentationVersion,4)
+    assert.deepEqual(page.chat,surface===view?repository.chat:undefined)
     assert.deepEqual(page.dataSources.map(s=>s.operation),surface===view?['summary','status']:['summary'])
   }
+  await denied(api('page',{...request(view),hostCapabilities:{command:1}}),'client without chatSummary')
   const second=uuid()
   await call('areas',{name:'Unbound area',icon:'book',id:second})
   await edit('join',{area:second,workspaceID,installation,generation})
@@ -134,7 +139,7 @@ try {
   file(other,'Unrelated\n')
   git('add','--',selected,other)
   git('commit','-m','Seed')
-  const before=git('rev-parse','HEAD')
+  let before=git('rev-parse','HEAD')
   assert.equal(before.length,format==='sha1'?40:64)
   assert.deepEqual((await read('branches')).items,[{branch:'main',commit:before}])
   file(selected,'New line\n')
@@ -180,6 +185,15 @@ try {
   file(selected,'Reviewed again\n')
   await denied(approve(stale),'file changed after review')
   assert.equal(git('diff','--cached','--name-only'),'')
+  // Move only the branch tip in this disposable repository. The selected
+  // file, working tree and index still match what the approval captured.
+  const staleHead=await proposal('stage',stage)
+  const next=git('commit-tree','HEAD^{tree}','-p',before,'-m','Synthetic concurrent commit')
+  git('update-ref','HEAD',next,before)
+  await denied(approve(staleHead),'HEAD changed after review')
+  assert.equal(git('diff','--cached','--name-only'),'')
+  assert.equal((await read('status')).head,next)
+  before=next
   const accepted=await proposal('stage',stage)
   const staged=await approve(accepted)
   assert.equal(staged.status,'ok')
@@ -187,6 +201,12 @@ try {
   assert.deepEqual(staged.data.paths,[selected])
   assert.equal(git('diff','--cached','--name-only','-z'),selected+'\0')
   assert.match((await read('diff',{path:selected,staged:true})).text,/\+Reviewed again/)
+  file(selected,'Further edit\n')
+  const mixed=(await read('status')).items.find(row=>row.path===selected)
+  assert.deepEqual([mixed.index,mixed.worktree],['M','M'])
+  assert.match((await read('diff',{path:selected})).text,/\+Further edit/)
+  assert.doesNotMatch((await read('diff',{path:selected,staged:true})).text,/Further edit/)
+  file(selected,'Reviewed again\n')
   await denied(invoke('stage',stage),'overwriting staged path')
   const saved=git('rev-parse',':'+selected)
   const unrelated=await proposal('stage',{paths:[other]})
@@ -222,7 +242,7 @@ try {
   }
   assert.equal((await read('status')).count,4)
   assert.equal((await invoke('commit',commit,{requestID:submit})).status,'ok')
-  assert.equal(git('rev-list','--count','HEAD'),'2')
+  assert.equal(git('rev-list','--count','HEAD'),'3')
   git('fsck','--strict')
   console.log('Verified one reviewed commit, parent, paths, identity, history, retained drafts and idempotence')
 

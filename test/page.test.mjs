@@ -84,3 +84,47 @@ test('Partial third language preserves English fallback and rejects Widget escal
   writeFileSync(join(component,'widgets/summary.json'),JSON.stringify(unsafe))
   assert.throws(()=>run('validate'),e=>JSON.parse(e.stderr).code==='dependency')
 })
+
+test('Chat uses the existing localized status table and single-file patch, without actions',()=>{
+  assert.equal(widget.chat,undefined)
+  assert.deepEqual(page.chat,[
+    {mode:'summary',connector:'git',operation:'status',layout:'table',fields:['items.path','items.index','items.worktree','items.previous']},
+    {mode:'summary',connector:'git',operation:'diff',layout:'text',fields:['path','kind','text']}
+  ])
+  const changes=layout.find(n=>n.source==='changes'&&n.type==='table')
+  const patch=layout.find(n=>n.action==='staged'&&n.type==='result')
+  assert.deepEqual(page.chat[0].fields,changes.fields.map(key=>'items.'+key))
+  assert.deepEqual(page.chat[1].fields,patch.fields)
+  for(const locale of [en,zh]){
+    for(const node of [changes,patch]) for(const key of node.fields){
+      assert.ok(locale[node.columns[key].label.slice('@l10n:'.length)])
+    }
+    for(const kind of ['text','large','sensitive','binary'])assert.ok(locale['ui.kind.'+kind])
+    assert.ok(locale[page.emptyState.slice('@l10n:'.length)])
+  }
+})
+
+test('Chat negotiation rejects invalid Git fields, automatic writes and older hosts',{skip:!cli},t=>{
+  const dir=mkdtempSync(join(tmpdir(),'git-chat-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const component=join(dir,'component')
+  cpSync(new URL('../component/',import.meta.url),component,{recursive:true})
+  const inspect=()=>JSON.parse(execFileSync(process.execPath,[cli,'inspect',component,'--json'],{cwd:dir,stdio:'pipe'}))
+  const result=inspect()
+  assert.deepEqual(result.chatPages,['views/repository.json'])
+  assert.deepEqual(result.hostRequirements,{command:1,chatSummary:1})
+  const [status,diff]=page.chat
+  const write=chat=>writeFileSync(join(component,manifest.views[0].entry),JSON.stringify({...page,chat}))
+  for(const [change,code] of [
+    [{fields:['items.patch']},'chat'],
+    [{connector:'other'},'dependency'],
+    [{autoRun:'stage'},'unknownField'],
+    [{input:{paths:['plan.md']}},'unknownField']
+  ]){
+    write([{...status,...change},diff])
+    assert.throws(inspect,e=>JSON.parse(e.stderr).code===code)
+  }
+  write(page.chat)
+  writeFileSync(join(component,'component.json'),JSON.stringify({...manifest,minAidesVersion:'0.8.2'}))
+  assert.throws(inspect,e=>JSON.parse(e.stderr).code==='version')
+})

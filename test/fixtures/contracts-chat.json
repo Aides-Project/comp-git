@@ -1,0 +1,17 @@
+[
+  {"connector":"git","operation":"status","caller":"agent","input":{},"output":{"repository":"repository","branch":"main","count":3,"head":"1111111111111111111111111111111111111111","clean":false,"reason":"","items":[
+    {"path":"Sources/Plan.swift","index":"M","worktree":"","previous":"","label":"M Sources/Plan.swift"},
+    {"path":"Tests/Plan.swift","index":"","worktree":"M","previous":"","label":"M Tests/Plan.swift"},
+    {"path":"更新.md","index":"M","worktree":"M","previous":"","label":"M M 更新.md"}
+  ]},"expect":"accept"},
+  {"connector":"git","operation":"status","caller":"agent","input":{},"output":{"repository":"repository","branch":"main","count":0,"head":"","clean":true,"reason":"","items":[]},"expect":"accept"},
+  {"connector":"git","operation":"diff","caller":"agent","input":{"path":"更新.md","staged":true},"output":{"path":"更新.md","kind":"text","text":"@@ -1 +1 @@\n-Monday\n+Tuesday\n"},"expect":"accept"},
+  {"connector":"git","operation":"diff","caller":"agent","input":{"path":"更新.md"},"output":{"path":"更新.md","kind":"text","text":"@@ -1 +1 @@\n-Tuesday\n+Wednesday\n"},"expect":"accept"},
+  {"connector":"git","operation":"diff","caller":"agent","input":{"path":".env"},"output":{"path":"[sensitive]","kind":"sensitive","text":""},"expect":"accept"},
+  {"connector":"git","operation":"diff","caller":"agent","input":{"path":"large.txt"},"output":{"path":"large.txt","kind":"large","text":""},"expect":"accept"},
+  {"connector":"git","operation":"diff","caller":"agent","input":{"path":"image.png"},"output":{"path":"image.png","kind":"binary","text":""},"expect":"accept"},
+  {"connector":"git","operation":"diff","caller":"agent","input":{"path":"更新.md","commit":true},"expect":"deny"},
+  {"connector":"git","operation":"diff","caller":"agent","input":{"path":"更新.md"},"output":{"path":"更新.md","kind":"text","text":"","url":"https://example.invalid"},"expect":"deny"},
+  {"connector":"git","operation":"status","caller":"agent","input":{},"output":{"repository":"repository","branch":"main","count":1,"head":"","clean":false,"reason":"","items":[{"path":"更新.md","index":"M","worktree":"","previous":"","label":"M 更新.md","text":"undeclared patch"}]},"expect":"deny"},
+  {"connector":"git","operation":"diff","caller":"widget","input":{"path":"更新.md"},"expect":"deny"}
+]

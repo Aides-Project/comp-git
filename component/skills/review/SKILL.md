@@ -18,6 +18,15 @@ If reason is nonempty, explain the read-only condition and stop all writes.
 An identity error needs a repository-local identity. A policy restriction
 can mean hooks or signing requirements. Never bypass them.
 
+Only a successful status or diff from this turn can supply a read-only chat
+card. Identify the comparison (unstaged, staged or revision range) in your
+reply. Keep repository data on the requesting device and the selected host.
+Do not copy the patch into chat history, invent missing rows, run a query
+to populate a card or treat a card as permission to stage or commit.
+If HEAD changes, the binding expires or the user switches repositories,
+discard the previous selection and review. Ask for a fresh review before
+any write. For a clean status, report no changes.
+
 Use branches for local branch tips. Use history with an optional file path,
 limit 1–50 and full lowercase commit IDs from the repository. Exclude from
 and include to, defaulting to HEAD. Use diff for one exact relative file.

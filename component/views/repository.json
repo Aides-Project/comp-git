@@ -4,6 +4,31 @@
   "accessibility": "@l10n:view.access",
   "emptyState": "@l10n:view.empty",
   "errorState": "@l10n:view.error",
+  "chat": [
+    {
+      "mode": "summary",
+      "connector": "git",
+      "operation": "status",
+      "layout": "table",
+      "fields": [
+        "items.path",
+        "items.index",
+        "items.worktree",
+        "items.previous"
+      ]
+    },
+    {
+      "mode": "summary",
+      "connector": "git",
+      "operation": "diff",
+      "layout": "text",
+      "fields": [
+        "path",
+        "kind",
+        "text"
+      ]
+    }
+  ],
   "state": {
     "browse": false,
     "edit": false,

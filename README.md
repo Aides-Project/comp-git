@@ -37,6 +37,16 @@ With **Review Git changes** and a local model, try “Explain the unstaged
 changes to plan.md and draft a commit message.” Check the draft against
 the diff. Drafting a message does not stage or commit the file.
 
+Ask “Which changes are staged and which are unstaged?” to see the two
+status columns together. Ask for the staged or unstaged diff of one file
+to review its patch. Chat cards show temporary, read-only results from
+authorized operations on the requesting device. A partial card can omit
+paths or shorten a patch. A clean repository has no changed paths.
+Open **Repository** with its own grant for a fresh review. If HEAD changes,
+stop and review again before requesting either approval.
+
+聊天中的只读卡片只在发起设备上临时显示已获准的结果。可询问“哪些改动已暂存，哪些尚未暂存？”或查看单个文件的差异。部分结果可能省略文件或截短差异。HEAD 变化后请重新核对，不能沿用旧审批。
+
 在目标主机上选择仓库根目录，分别授权仓库页、摘要小组件和审查技能。先检查已暂存与未暂存列，选中一行查看对应差异。展开历史面板可查询本地分支、指定文件和提交区间。在本地模型聊天中可询问“解释 plan.md 的未暂存差异，起草提交说明”。暂存和本地提交必须分别确认。已有无关暂存、权限失效或审批后文件变化时停止操作。先核对回执及 Git 状态，再决定是否发起新请求。移除组件不删除仓库，也不会撤销变更。
 
 ### Compare revisions
@@ -66,8 +76,8 @@ one commit, both IDs to compare revisions or neither to see unstaged changes.
 
 ## Requirements
 
-Use Aides 0.8.0 or later on the client and host with support for the Git
-profile of command v1. The repository must be on the selected host. No
+Use Aides 0.8.3 or later on the client and host with support for chatSummary
+v1 and the Git profile of command v1. The repository must be on the selected host. No
 service account or network access is required for local Git operations.
 Chat requires a local model.
 
@@ -102,7 +112,10 @@ for check in inspect validate locales test
 do
   node "$AIDES_COMPONENT_CLI" "$check" component || exit 1
 done
-node "$AIDES_COMPONENT_CLI" test component test/fixtures/contracts.json
+for suite in test/fixtures/contracts*.json
+do
+  node "$AIDES_COMPONENT_CLI" test component "$suite" || exit 1
+done
 node --test test/*.test.mjs
 node "$AIDES_COMPONENT_CLI" package component dist
 node "$AIDES_COMPONENT_CLI" verify dist/*.zip dist/*.sha256
@@ -135,8 +148,8 @@ the temporary workspace. It uses `/usr/bin/git` and requires support for
 the requested object format.
 
 ~~~sh
-node test/isolated.mjs dist/git-1.0.0.zip sha1
-node test/isolated.mjs dist/git-1.0.0.zip sha256
+node test/isolated.mjs dist/git-1.1.0.zip sha1
+node test/isolated.mjs dist/git-1.1.0.zip sha256
 ~~~
 
 ## Contributing
