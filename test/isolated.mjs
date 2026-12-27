@@ -94,7 +94,7 @@ try {
   }
   const grant=await bind('connector','git',{directoryToken,resources:['repository'],operations:connector.operations.map(o=>o.id)})
   const linked={connector:grant.id}
-  const view=await bind('view','repository',linked)
+  let view=await bind('view','repository',linked)
   const widget=await bind('widget','summary',linked)
   await bind('skill','review',linked)
   const request=b=>({area,binding:b.id,version:b.version,presentationVersion:4})
@@ -292,12 +292,39 @@ try {
   await denied(invoke('status'),'external gitdir')
   rmSync(join(repo,'.git'))
   renameSync(join(root,'external'),join(repo,'.git'))
+  const baseline=await catalog()
+  assert.equal(baseline.componentsAlwaysOn,1)
+  assert.equal(baseline.areaEnabled,true)
+  assert.equal(baseline.componentPause,undefined)
+  for(const enabled of [false,true]){
+    await assert.rejects(edit('areaEnabled',{workspaceID,area,enabled}),{status:409})
+    await assert.rejects(edit('componentEnabled',{workspaceID,area,installation,generation,enabled}),{status:409})
+  }
+  assert.equal((await catalog()).revision,baseline.revision)
+  assert.equal((await read('status')).head,head)
+
+  const toggleView=async enabled=>{
+    const {id,version}=view
+    view=await bind('view','repository',{...linked,id,version,enabled})
+    assert.equal(view.id,id)
+    assert.equal(view.version,version+1)
+    assert.equal(view.configuredEnabled,enabled)
+    assert.equal(view.enabled,enabled)
+  }
+  const interrupted=uuid()
+  assert.equal((await invoke('stage',{paths:[other]},{requestID:interrupted})).status,'waiting')
+  await toggleView(false)
+  await denied(invoke('status'),'disabled Repository View')
+  assert.equal((await read('summary',{},widget)).count,4)
+  await toggleView(true)
+  assert.equal((await read('status')).head,head)
+  await denied(approve(interrupted),'approval after View reactivation')
+  assert.equal(git('diff','--cached','--name-only'),'')
+  console.log('Retired switches rejected. The Widget remained active and the old approval expired.')
+
   const reviewID=uuid()
   const pending=await invoke('stage',{paths:[other]},{requestID:reviewID})
   assert.equal(pending.status,'waiting')
-  await edit('areaEnabled',{workspaceID,area,enabled:false})
-  await denied(invoke('status'),'disabled Area')
-  await edit('areaEnabled',{workspaceID,area,enabled:true})
   await edit('remove',{binding:grant.id})
   await denied(invoke('status'),'grant revocation')
   await denied(approve(reviewID),'approval after revocation')
