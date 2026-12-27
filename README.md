@@ -76,7 +76,7 @@ one commit, both IDs to compare revisions or neither to see unstaged changes.
 
 ## Requirements
 
-Use Aides 0.8.3 or later on the client and host with support for chatSummary
+Use Aides 0.8.6 or later on the client and host with support for chatSummary
 v1 and the Git profile of command v1. The repository must be on the selected host. No
 service account or network access is required for local Git operations.
 Chat requires a local model.

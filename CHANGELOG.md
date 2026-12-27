@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- The Git connector now uses `connectors/git.json` and requires Aides 0.8.6 or later. Repository permissions are unchanged.
+
 ## 1.1.0
 
 ### Added

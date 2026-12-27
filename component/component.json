@@ -3,7 +3,7 @@
   "id": "git",
   "name": "Git",
   "version": "1.1.0",
-  "minAidesVersion": "0.8.3",
+  "minAidesVersion": "0.8.6",
   "description": "Review changes, stage selected files and confirm local commits.",
   "license": "MIT",
   "keywords": [
@@ -25,7 +25,7 @@
     {
       "id": "git",
       "name": "Local repository",
-      "entry": "connector/git.json"
+      "entry": "connectors/git.json"
     }
   ],
   "skills": [

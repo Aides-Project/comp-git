@@ -1,11 +1,11 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import connector from '../component/connector/git.json' with {type:'json'}
+import connector from '../component/connectors/git.json' with {type:'json'}
 import manifest from '../component/component.json' with {type:'json'}
 import cases from './fixtures/contracts.json' with {type:'json'}
 
 test('Only host Git operations can see the selected repository',()=>{
-  assert.equal(manifest.minAidesVersion,'0.8.3')
+  assert.equal(manifest.minAidesVersion,'0.8.6')
   assert.deepEqual(connector.resources,[{id:'repository',type:'directory'}])
   assert.deepEqual(connector.operations.map(o=>o.id),['summary','status','history','branches','diff','stage','commit'])
   for(const op of connector.operations){

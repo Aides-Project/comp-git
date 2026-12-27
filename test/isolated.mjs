@@ -8,7 +8,7 @@ import {createServer} from 'node:net'
 import {tmpdir} from 'node:os'
 import {isAbsolute,join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
-import connector from '../component/connector/git.json' with {type:'json'}
+import connector from '../component/connectors/git.json' with {type:'json'}
 import repository from '../component/views/repository.json' with {type:'json'}
 
 const server=process.env.AIDES_DEBUG_SERVER
