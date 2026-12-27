@@ -9,6 +9,7 @@ import {tmpdir} from 'node:os'
 import {isAbsolute,join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import connector from '../component/connectors/git.json' with {type:'json'}
+import summaryDefinition from '../component/widgets/summary.json' with {type:'json'}
 import repository from '../component/views/repository.json' with {type:'json'}
 
 const server=process.env.AIDES_DEBUG_SERVER
@@ -65,7 +66,7 @@ try {
   assert.ok(token)
   const area=uuid()
   await call('areas',{name:'Synthetic Git',icon:'book',id:area})
-  const api=(action,options={})=>call('components/manage',{action,...(['catalog','bind','invoke','approve','page'].includes(action)?{hostCapabilities:{command:1,chatSummary:1}}:{}),...options})
+  const api=(action,options={})=>call('components/manage',{action,...(['catalog','install','bind','invoke','approve','page'].includes(action)?{hostCapabilities:{command:1,chatSummary:1,widgetPresentation:1}}:{}),...options})
   const catalog=()=>api('catalog',{area,localeCapability:3})
   const edit=async(action,options)=>api(action,{revision:(await catalog()).revision,...options})
   const {workspaceID,installations}=await catalog()
@@ -105,8 +106,13 @@ try {
     return r.data
   }
   const installed=(await catalog()).installations[0]
-  assert.deepEqual(installed.hostRequirements,{command:1,chatSummary:1})
+  assert.deepEqual(installed.hostRequirements,{command:1,chatSummary:1,widgetPresentation:1})
   assert.equal(installed.upgradeClient,false)
+  const {size,widgetPresentation}=summaryDefinition
+  assert.deepEqual(installed.widgetTemplates,{summary:{size,widgetPresentation}})
+  const legacy=await api('catalog',{area,localeCapability:3,hostCapabilities:{command:1,chatSummary:1}})
+  assert.equal(legacy.installations[0].widgetTemplates,undefined)
+  assert.deepEqual(legacy.installations[0].hostRequirements,{command:1,chatSummary:1})
   assert.deepEqual(installed.languages,['en','zh-Hans'])
   assert.equal(installed.locales['zh-Hans']['action.stage'],'核对暂存内容…')
   assert.equal(installed.locales.en['action.stage'],'Review staging…')
@@ -114,10 +120,11 @@ try {
   for(const surface of [view,widget]){
     const {page}=await api('page',request(surface))
     assert.equal(page.presentationVersion,4)
+    assert.equal(page.widgetPresentation,undefined)
     assert.deepEqual(page.chat,surface===view?repository.chat:undefined)
     assert.deepEqual(page.dataSources.map(s=>s.operation),surface===view?['summary','status']:['summary'])
   }
-  await denied(api('page',{...request(view),hostCapabilities:{command:1}}),'client without chatSummary')
+  await denied(api('page',{...request(view),hostCapabilities:{command:1,widgetPresentation:1}}),'client without chatSummary')
   const second=uuid()
   await call('areas',{name:'Unbound area',icon:'book',id:second})
   await edit('join',{area:second,workspaceID,installation,generation})

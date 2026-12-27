@@ -28,6 +28,21 @@ test('All surfaces require the Git connector and only read minimal data on load'
   assert.equal(widget.presentationVersion,4)
 })
 
+test('Gallery sizes show the change count first and only Git summary fields',()=>{
+  const {version,variants,sample}=widget.widgetPresentation
+  assert.equal(widget.size,'medium')
+  assert.equal(version,1)
+  assert.deepEqual(variants,{small:{maxRows:1},medium:{maxRows:3},large:{maxRows:6}})
+  assert.deepEqual(sample.rows,['count','repository','branch'].map(field=>({
+    title:'@l10n:column.'+field,value:'@l10n:widget.summary.sample.'+field
+  })))
+  for(const locale of [en,zh]){
+    const values=sample.rows.map(row=>locale[row.value.slice('@l10n:'.length)])
+    assert.match(values[0],/^[1-9][0-9]*$/)
+    assert.ok(values.every(text=>text.trim() && !text.includes('/')))
+  }
+})
+
 test('File comparisons preserve exact row identity and history scope',()=>{
   assert.deepEqual(request('working'),{path:'$row.path'})
   assert.deepEqual(request('staged'),{path:'$row.path',staged:true})
@@ -112,7 +127,7 @@ test('Chat negotiation rejects invalid Git fields, automatic writes and older ho
   const inspect=()=>JSON.parse(execFileSync(process.execPath,[cli,'inspect',component,'--json'],{cwd:dir,stdio:'pipe'}))
   const result=inspect()
   assert.deepEqual(result.chatPages,['views/repository.json'])
-  assert.deepEqual(result.hostRequirements,{command:1,chatSummary:1})
+  assert.deepEqual(result.hostRequirements,{command:1,chatSummary:1,widgetPresentation:1})
   const [status,diff]=page.chat
   const write=chat=>writeFileSync(join(component,manifest.views[0].entry),JSON.stringify({...page,chat}))
   for(const [change,code] of [

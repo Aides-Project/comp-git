@@ -19,6 +19,13 @@ issues, use the separate GitHub component.
 - Check the repository alias, branch and changed path count in the
   **Repository summary** Widget. The Widget reads only these three fields.
 
+In **Edit widgets**, preview **Repository summary** in three sizes. Small
+shows the changed path count first. Medium (the default) and large also show
+the repository alias and branch. The preview uses fictional data and never
+opens a repository. The dashboard needs a separate grant for live results.
+
+在「编辑小组件」中可预览三种尺寸的「仓库摘要」。小号优先显示改动路径数，中号（默认）和大号还显示仓库别名与分支。预览使用虚构数据，不访问仓库。仪表盘仅在获得授权后读取真实摘要。
+
 ## Getting started
 
 1. Install Git from the signed Aides catalog and add it to the intended Area.
@@ -77,7 +84,8 @@ one commit, both IDs to compare revisions or neither to see unstaged changes.
 ## Requirements
 
 Use Aides 0.8.6 or later on the client and host with support for chatSummary
-v1 and the Git profile of command v1. The repository must be on the selected host. No
+v1, widgetPresentation v1 and the Git profile of command v1.
+The repository must be on the selected host. No
 service account or network access is required for local Git operations.
 Chat requires a local model.
 

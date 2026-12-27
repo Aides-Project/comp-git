@@ -1,5 +1,36 @@
 {
   "presentationVersion": 4,
+  "size": "medium",
+  "widgetPresentation": {
+    "version": 1,
+    "variants": {
+      "small": {
+        "maxRows": 1
+      },
+      "medium": {
+        "maxRows": 3
+      },
+      "large": {
+        "maxRows": 6
+      }
+    },
+    "sample": {
+      "rows": [
+        {
+          "title": "@l10n:column.count",
+          "value": "@l10n:widget.summary.sample.count"
+        },
+        {
+          "title": "@l10n:column.repository",
+          "value": "@l10n:widget.summary.sample.repository"
+        },
+        {
+          "title": "@l10n:column.branch",
+          "value": "@l10n:widget.summary.sample.branch"
+        }
+      ]
+    }
+  },
   "title": "@l10n:widget.summary.name",
   "target": "repository",
   "accessibility": "@l10n:widget.access",

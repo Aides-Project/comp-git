@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Preview Repository summary in three sizes using fictional data, without opening a repository.
+- 「仓库摘要」支持三档尺寸预览，使用虚构数据，不访问仓库。
+
 ### Changed
 
 - The Git connector now uses `connectors/git.json` and requires Aides 0.8.6 or later. Repository permissions are unchanged.
