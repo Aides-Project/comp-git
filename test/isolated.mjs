@@ -7,11 +7,15 @@ import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,renameSync,rm
 import {createServer} from 'node:net'
 import {tmpdir} from 'node:os'
 import {isAbsolute,join} from 'node:path'
+import {pathToFileURL} from 'node:url'
 import {setTimeout as delay} from 'node:timers/promises'
 import connector from '../component/connectors/git.json' with {type:'json'}
 import summaryDefinition from '../component/widgets/summary.json' with {type:'json'}
 import repository from '../component/views/repository.json' with {type:'json'}
 
+const cli=process.env.AIDES_COMPONENT_CLI
+assert.ok(cli&&isAbsolute(cli),'Supply the absolute path to the reviewed components CLI')
+const {planWidgetPlacement,checkWidgetPlacement}=await import(new URL('./lib/isolated.mts',pathToFileURL(cli)))
 const server=process.env.AIDES_DEBUG_SERVER
 assert.ok(server&&isAbsolute(server),'Supply the absolute path of a disposable debug AidesServer')
 const [zip,format='sha256']=process.argv.slice(2)
@@ -95,7 +99,7 @@ try {
   const grant=await bind('connector','git',{directoryToken,resources:['repository'],operations:connector.operations.map(o=>o.id)})
   const linked={connector:grant.id}
   let view=await bind('view','repository',linked)
-  const widget=await bind('widget','summary',linked)
+  const boundWidget=await bind('widget','summary',linked)
   await bind('skill','review',linked)
   const request=b=>({area,binding:b.id,version:b.version,presentationVersion:4})
   const invoke=(operation,input={},options={},b=view)=>api('invoke',{...request(b),operation,input,requestID:uuid(),
@@ -105,7 +109,10 @@ try {
     assert.equal(r.status,'ok',operation+' returned '+r.status)
     return r.data
   }
-  const installed=(await catalog()).installations[0]
+  const snapshot=await catalog()
+  const widget=snapshot.bindings.find(b=>b.id===boundWidget.id)
+  assert.equal(widget?.version,boundWidget.version)
+  const installed=snapshot.installations[0]
   assert.deepEqual(installed.hostRequirements,{command:1,chatSummary:1,widgetPresentation:1})
   assert.equal(installed.upgradeClient,false)
   const {size,widgetPresentation}=summaryDefinition
@@ -117,6 +124,14 @@ try {
   assert.equal(installed.locales['zh-Hans']['action.stage'],'核对暂存内容…')
   assert.equal(installed.locales.en['action.stage'],'Review staging…')
   console.log('Installed verified archive and bound four entries with both languages')
+  const placement=planWidgetPlacement(snapshot,widget,uuid())
+  if(placement){
+    await assert.rejects(api('page',request(widget)),{status:403})
+    await assert.rejects(invoke('summary',{},{},widget),{status:403})
+    const receipt=await api('widgetLayout',placement)
+    checkWidgetPlacement(await catalog(),placement,receipt)
+    console.log('Hidden Widget denied page and summary reads. Verified placement receipt and layout.')
+  }
   for(const surface of [view,widget]){
     const {page}=await api('page',request(surface))
     assert.equal(page.presentationVersion,4)
